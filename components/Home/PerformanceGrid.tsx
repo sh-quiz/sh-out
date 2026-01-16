@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ChevronLeft, Volume2, VolumeX, Mic, MicOff, Settings, AlertTriangle, CheckCircle2, XCircle, Info, Clock, Trophy, Zap, Flame, Gem, Users } from 'lucide-react';
+import { ChevronRight, ChevronLeft, RefreshCw } from 'lucide-react';
 import CyberLoader from '@/components/ui/CyberLoader';
 import { api } from '../../app/api/client';
 import ContributionGraph from './ContributionGraph';
