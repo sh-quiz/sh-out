@@ -31,7 +31,7 @@ export default function Sidebar() {
     const navItems = [
         { name: 'Home', href: '/home', icon: Home },
         { name: 'Leaderboard', href: '/leaderboard', icon: Trophy },
-        { name: 'Quizzes', href: '/quizzes', icon: Zap },
+        { name: 'Quizzes', href: '/courses', icon: Zap },
         { name: 'Shop', href: '/shop', icon: ShoppingBag },
         { name: 'Account', href: '/account', icon: User },
         { name: 'Settings', href: '/settings', icon: Settings },
