@@ -3,7 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/ui/SmoothScroll";
 import GrainOverlay from "@/components/ui/GrainOverlay";
-import CustomCursor from "@/components/ui/CustomCursor";
+
 
 import AppLayout from "@/components/AppLayout";
 import { Providers } from "./providers";
@@ -57,7 +57,7 @@ export default function RootLayout({
         <Providers>
           <SmoothScroll>
             <GrainOverlay />
-            <CustomCursor />
+
             <AppLayout>
               {children}
             </AppLayout>

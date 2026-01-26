@@ -87,24 +87,7 @@
   --foreground: #ffffff;
 }
 
-/* Custom Cyberpunk Cursor */
-* {
-  cursor: none !important;
-}
 
-#custom-cursor {
-  width: 24px;
-  height: 24px;
-  position: fixed;
-  pointer-events: none;
-  z-index: 9999;
-  filter: drop-shadow(0 0 5px var(--color-voltage-blue));
-  transition: transform 0.1s ease-out, filter 0.3s ease;
-}
-
-#custom-cursor.is-pointer {
-  filter: drop-shadow(0 0 10px var(--color-blitz-yellow));
-}
 
 /* Layout Fixes */
 .main-content-area {
