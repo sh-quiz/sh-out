@@ -7,16 +7,17 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/app/api/client';
 import CyberLoader from '@/components/ui/CyberLoader';
 import { Course } from '@/app/types/course';
-import LessonStartModal from '@/components/Journey/LessonStartModal';
+import LessonInfoSession from '@/components/Journey/LessonInfoSession';
 
-interface CoursePageProps {
+interface LessonPageProps {
     params: Promise<{
-        id: string;
+        courseId: string;
+        lessonId: string;
     }>
 }
 
-export default function CourseJourneyPage({ params }: CoursePageProps) {
-    const { id } = use(params);
+export default function LessonPage({ params }: LessonPageProps) {
+    const { courseId, lessonId } = use(params);
     const [course, setCourse] = useState<Course | null>(null);
     const [loading, setLoading] = useState(true);
 
@@ -26,17 +27,17 @@ export default function CourseJourneyPage({ params }: CoursePageProps) {
     const [modalLoading, setModalLoading] = useState(false);
 
     const router = useRouter();
-    const courseId = parseInt(id);
+    const courseIdNum = parseInt(courseId);
 
     useEffect(() => {
         const fetchCourse = async () => {
-            if (isNaN(courseId)) {
+            if (isNaN(courseIdNum)) {
                 router.push('/courses');
                 return;
             }
 
             try {
-                const { data } = await api.get(`/v1/courses/${courseId}`);
+                const { data } = await api.get(`/v1/courses/${courseIdNum}`);
                 setCourse(data);
             } catch (error) {
                 console.error('Error fetching course:', error);
@@ -47,7 +48,7 @@ export default function CourseJourneyPage({ params }: CoursePageProps) {
         };
 
         fetchCourse();
-    }, [courseId, router]);
+    }, [courseIdNum, router]);
 
 
     const handleStartLesson = async (lessonId: number) => {
@@ -88,12 +89,13 @@ export default function CourseJourneyPage({ params }: CoursePageProps) {
                         />
                     )}
 
-                    <LessonStartModal
+                    <LessonInfoSession
                         isOpen={modalOpen}
                         onClose={() => setModalOpen(false)}
-                        onStart={confirmStart}
+                        onBeginLesson={confirmStart}
                         lesson={selectedLesson}
                         loading={modalLoading}
+                        variant="modal"
                     />
                 </div>
             </div>
