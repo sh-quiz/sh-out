@@ -1,40 +1,51 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, use } from 'react';
 import JourneyPath from '@/components/Journey/JourneyPath';
 import { ReactLenis } from 'lenis/react';
-import { Play, Zap } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/app/api/client';
 import CyberLoader from '@/components/ui/CyberLoader';
 import { Course } from '@/app/types/course';
 
-export default function QuizzesPage() {
+interface CoursePageProps {
+    params: Promise<{
+        courseId: string;
+    }>
+}
+
+export default function CourseJourneyPage({ params }: CoursePageProps) {
+    const { courseId } = use(params);
     const [course, setCourse] = useState<Course | null>(null);
     const [loading, setLoading] = useState(true);
+
     const router = useRouter();
+    const courseIdNum = parseInt(courseId);
 
     useEffect(() => {
         const fetchCourse = async () => {
-            try {
-                // Hardcoded to active course, defaulted to 1
-                const { data } = await api.get('/v1/courses/1');
-                // Data is now enriched by the backend
-                setCourse(data);
+            if (isNaN(courseIdNum)) {
+                router.push('/courses');
+                return;
+            }
 
+            try {
+                const { data } = await api.get(`/v1/courses/${courseIdNum}`);
+                setCourse(data);
             } catch (error) {
                 console.error('Error fetching course:', error);
+                router.push('/courses');
             } finally {
                 setLoading(false);
             }
         };
 
         fetchCourse();
-    }, []);
+    }, [courseIdNum, router]);
 
-
-    const handleStartLesson = async (lessonId: number) => {
-        router.push(`/courses/lessons/${lessonId}`);
+    const handleStartLesson = (lessonId: number) => {
+        // Navigate to the lesson info page instead of opening a modal
+        router.push(`/courses/${courseId}/lessons/${lessonId}/info`);
     };
 
     return (

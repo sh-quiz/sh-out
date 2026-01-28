@@ -20,8 +20,8 @@ export interface Lesson {
     difficulty: 'EASY' | 'MEDIUM' | 'HARD';
     order: number;
     challenges: Challenge[];
-    isCompleted?: boolean; // Hydrated from progress
-    isLocked?: boolean;    // Hydrated from progress
+    isCompleted?: boolean;
+    isLocked?: boolean;
 }
 
 export interface Unit {
@@ -37,5 +37,6 @@ export interface Course {
     title: string;
     description: string;
     imageSrc?: string;
+    isPublished?: boolean;
     units: Unit[];
 }

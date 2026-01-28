@@ -1,9 +1,10 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
-import { getContributions, Contribution } from '../../app/api/contributions';
+import { RefreshCw } from 'lucide-react';
+import { getContributions, Contribution, syncContributions } from '../../app/api/contributions';
 
 export default function ContributionGraph() {
     const [isSmallScreen, setIsSmallScreen] = useState(false);
@@ -26,6 +27,16 @@ export default function ContributionGraph() {
     const { data: contributions, isLoading } = useQuery({
         queryKey: ['contributions'],
         queryFn: getContributions,
+    });
+
+    const queryClient = useQueryClient();
+    const { mutate: handleSync, isPending: isSyncing } = useMutation({
+        mutationFn: syncContributions,
+        onSuccess: (data) => {
+            console.log('Sync successful:', data);
+            queryClient.invalidateQueries({ queryKey: ['contributions'] });
+            queryClient.invalidateQueries({ queryKey: ['userStats'] });
+        },
     });
 
 
@@ -81,6 +92,14 @@ export default function ContributionGraph() {
                     <h3 className="text-sm font-medium text-white mb-2">
                         {totalContributions} contributions in the last year
                     </h3>
+                    <button
+                        onClick={() => handleSync()}
+                        disabled={isSyncing}
+                        className="p-1.5 rounded-md hover:bg-white/10 text-white/40 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        title="Sync contributions from history"
+                    >
+                        <RefreshCw size={14} className={isSyncing ? 'animate-spin' : ''} />
+                    </button>
                 </div>
 
                 {isLoading ? (

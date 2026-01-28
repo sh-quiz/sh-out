@@ -2,13 +2,11 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import SharkBackground from "./SharkBackground";
 import { ArrowRight } from "lucide-react";
 
 export default function Hero() {
     return (
         <section className="relative w-full h-screen overflow-hidden flex flex-col items-center justify-center bg-[#0B0E12]">
-            <SharkBackground />
 
             <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 w-full max-w-[1400px]">
                 <motion.h1
