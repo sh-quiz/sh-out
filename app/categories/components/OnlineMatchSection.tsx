@@ -53,7 +53,7 @@ export const OnlineMatchSection = () => {
 
                 <div className="flex-1 flex items-center justify-center md:justify-start">
                     <div className="relative group/btn w-full sm:w-auto min-w-[280px]">
-                        <Link href="/quizzes">
+                        <Link href="/courses">
                             <motion.div
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
