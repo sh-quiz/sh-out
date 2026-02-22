@@ -72,6 +72,24 @@ export const authService = {
             refreshTokenLength: data.refresh_token?.length
         });
 
+        const tokenPayload = this.decodeJwtPayload(data.access_token);
+        if (!tokenPayload?.sub) {
+            console.error('❌ [AUTH-SERVICE] Access token payload is invalid; refusing to store token');
+            this.clearTokens();
+            return;
+        }
+
+        if (data.user?.id && Number(data.user.id) !== Number(tokenPayload.sub)) {
+            console.error(
+                `❌ [AUTH-SERVICE] Token user mismatch: token.sub=${tokenPayload.sub}, user.id=${data.user.id}`,
+            );
+            this.clearTokens();
+            return;
+        }
+
+        // Replace any previous session atomically to avoid stale user/token carry-over.
+        this.clearTokens();
+
         // 1. Store in localStorage (for client-side API requests)
         localStorage.setItem('access_token', data.access_token);
 
@@ -134,6 +152,25 @@ export const authService = {
         }
 
         return false;
+    },
+
+    decodeJwtPayload(token: string): { sub?: number; exp?: number; email?: string; role?: string } | null {
+        try {
+            const parts = token.split('.');
+            if (parts.length < 2) return null;
+
+            const payload = parts[1]
+                .replace(/-/g, '+')
+                .replace(/_/g, '/');
+
+            const padded = payload + '='.repeat((4 - (payload.length % 4)) % 4);
+            const decoded = atob(padded);
+
+            return JSON.parse(decoded) as { sub?: number; exp?: number; email?: string; role?: string };
+        } catch (error) {
+            console.error('❌ [AUTH-SERVICE] Failed to decode JWT payload:', error);
+            return null;
+        }
     },
 };
 

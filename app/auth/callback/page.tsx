@@ -67,15 +67,12 @@ function OAuthCallbackHandler() {
             if (oauthStatus === 'success') {
                 console.log('✅ [OAUTH-CALLBACK] OAuth success status detected (but no tokens in URL)');
 
-                // Check if localStorage is already populated
-                if (authService.isAuthenticated()) {
-                    setStatus('success');
-                    setTimeout(() => router.push('/home'), 1500);
-                } else {
-                    console.warn('⚠️ [OAUTH-CALLBACK] Success status but no tokens found');
-                    setStatus('error');
-                    setTimeout(() => router.push('/auth/login'), 3000);
-                }
+                // Never reuse possibly stale local tokens in OAuth callback success flow.
+                // OAuth success must include fresh tokens from backend redirect.
+                authService.clearTokens();
+                console.warn('⚠️ [OAUTH-CALLBACK] Success status but no fresh tokens found; cleared stale session');
+                setStatus('error');
+                setTimeout(() => router.push('/auth/login'), 3000);
             } else if (errorMessage) {
                 console.error('❌ [OAUTH-CALLBACK] OAuth error:', decodeURIComponent(errorMessage));
                 setStatus('error');

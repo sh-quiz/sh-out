@@ -24,10 +24,12 @@ export default function ContributionGraph() {
         return () => window.removeEventListener('resize', checkScreenSize);
     }, []);
 
-    const { data: contributions, isLoading } = useQuery({
+    const { data: contributions, isLoading, isError, error } = useQuery({
         queryKey: ['contributions'],
         queryFn: getContributions,
     });
+
+    console.log('[ContributionGraph] contributions:', contributions, 'isError:', isError, 'error:', error);
 
     const queryClient = useQueryClient();
     const { mutate: handleSync, isPending: isSyncing } = useMutation({
@@ -38,8 +40,6 @@ export default function ContributionGraph() {
             queryClient.invalidateQueries({ queryKey: ['userStats'] });
         },
     });
-
-
 
 
     const generateCalendarGrid = () => {
@@ -113,7 +113,7 @@ export default function ContributionGraph() {
                                 return (
                                     <motion.div
                                         key={dateStr}
-                                        className={`w-[10px] h-[10px] rounded-sm ${getColor(level)}`}
+                                        className={`w-[10px] h-[10px] rounded-sm ${getColor(count)}`}
                                         title={`${count} contributions on ${dateStr}`}
                                         initial={{ opacity: 0 }}
                                         animate={{ opacity: 1 }}
