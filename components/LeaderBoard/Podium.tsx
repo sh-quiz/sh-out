@@ -3,6 +3,25 @@
 import { motion } from 'framer-motion';
 import { Crown } from 'lucide-react';
 
+const getInitials = (name: string) =>
+    name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() || '')
+        .join('');
+
+const resolveAvatarUrl = (url?: string) => {
+    if (!url) return null;
+    if (/^https?:\/\//i.test(url)) return url;
+
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || '';
+    const trimmedBase = apiBase.replace(/\/+$/, '');
+    const trimmedPath = url.replace(/^\/+/, '');
+
+    return trimmedBase ? `${trimmedBase}/${trimmedPath}` : `/${trimmedPath}`;
+};
+
 const PodiumCard = ({ rank, user, delay }: { rank: number, user: any, delay: number }) => {
     const isFirst = rank === 1;
     const isSecond = rank === 2;
@@ -38,11 +57,18 @@ const PodiumCard = ({ rank, user, delay }: { rank: number, user: any, delay: num
                 `}
             >
                 <div className="w-full h-full rounded-full bg-[#0D1117] border border-black overflow-hidden relative">
-
-                    <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent" />
-                    <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white/20">
-                        IMG
-                    </div>
+                    {user.profilePicture ? (
+                        <img
+                            src={resolveAvatarUrl(user.profilePicture) || ''}
+                            alt={`${user.name} avatar`}
+                            className="w-full h-full object-cover"
+                        />
+                    ) : (
+                        <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white/50">
+                            {getInitials(user.name)}
+                        </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent pointer-events-none" />
                 </div>
 
 
@@ -103,19 +129,22 @@ const PodiumCard = ({ rank, user, delay }: { rank: number, user: any, delay: num
             {podiumUsers[0] && <PodiumCard rank={2} user={{
                 name: `${podiumUsers[0].user.firstName} ${podiumUsers[0].user.lastName.charAt(0)}.`,
                 school: podiumUsers[0].user.school || 'Unknown School',
-                score: podiumUsers[0].score.toLocaleString()
+                score: podiumUsers[0].score.toLocaleString(),
+                profilePicture: podiumUsers[0].user.profilePicture,
             }} delay={0.2} />}
 
             {podiumUsers[1] && <PodiumCard rank={1} user={{
                 name: `${podiumUsers[1].user.firstName} ${podiumUsers[1].user.lastName.charAt(0)}.`,
                 school: podiumUsers[1].user.school || 'Unknown School',
-                score: podiumUsers[1].score.toLocaleString()
+                score: podiumUsers[1].score.toLocaleString(),
+                profilePicture: podiumUsers[1].user.profilePicture,
             }} delay={0} />}
 
             {podiumUsers[2] && <PodiumCard rank={3} user={{
                 name: `${podiumUsers[2].user.firstName} ${podiumUsers[2].user.lastName.charAt(0)}.`,
                 school: podiumUsers[2].user.school || 'Unknown School',
-                score: podiumUsers[2].score.toLocaleString()
+                score: podiumUsers[2].score.toLocaleString(),
+                profilePicture: podiumUsers[2].user.profilePicture,
             }} delay={0.4} />}
         </div>
     );

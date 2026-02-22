@@ -2,6 +2,25 @@
 
 import { motion } from 'framer-motion';
 
+const getInitials = (name: string) =>
+    name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() || '')
+        .join('');
+
+const resolveAvatarUrl = (url?: string) => {
+    if (!url) return null;
+    if (/^https?:\/\//i.test(url)) return url;
+
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || '';
+    const trimmedBase = apiBase.replace(/\/+$/, '');
+    const trimmedPath = url.replace(/^\/+/, '');
+
+    return trimmedBase ? `${trimmedBase}/${trimmedPath}` : `/${trimmedPath}`;
+};
+
 const LeaderboardRow = ({ rank, user, index }: { rank: number, user: any, index: number }) => {
     return (
         <motion.div
@@ -15,8 +34,17 @@ const LeaderboardRow = ({ rank, user, index }: { rank: number, user: any, index:
                 {rank}
             </span>
 
-
-            <div className="w-12 h-12 rounded-full bg-[#161B22] mx-4 flex-shrink-0" />
+            <div className="w-12 h-12 rounded-full bg-[#161B22] mx-4 flex-shrink-0 overflow-hidden border border-white/10 flex items-center justify-center text-xs font-semibold text-white/60">
+                {user.profilePicture ? (
+                    <img
+                        src={resolveAvatarUrl(user.profilePicture) || ''}
+                        alt={`${user.name} avatar`}
+                        className="w-full h-full object-cover"
+                    />
+                ) : (
+                    getInitials(user.name)
+                )}
+            </div>
 
 
             <div className="flex-1 min-w-0">
@@ -52,6 +80,7 @@ export default function LeaderboardList({ users }: { users: any[] }) {
                         name: `${entry.user.firstName} ${entry.user.lastName}`,
                         school: entry.user.school || 'Unknown School',
                         score: entry.score.toLocaleString(),
+                        profilePicture: entry.user.profilePicture,
                     }}
                     index={i}
                 />

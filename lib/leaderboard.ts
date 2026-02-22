@@ -5,9 +5,11 @@ export interface LeaderboardEntry {
     userId: number;
     score: number;
     user: {
+        id: number;
         firstName: string;
         lastName: string;
-        avatar?: string;
+        school?: string;
+        profilePicture?: string;
     } | null;
 }
 
