@@ -20,17 +20,24 @@ export default function LessonPlayer({ lessonId }: Props) {
     const [feedback, setFeedback] = useState<{ correct: boolean; message: string; explanation?: string } | null>(null);
 
     useEffect(() => {
-        const fetchLesson = async () => {
+        const startAndFetchLesson = async () => {
             try {
-                const { data } = await api.get(`/v1/courses/lessons/${lessonId}`);
+                // Start lesson — this deducts energy on the backend
+                console.log(`[LessonPlayer] Starting lesson ${lessonId}, deducting energy...`);
+                const { data } = await api.post(`/v1/courses/lessons/${lessonId}/start`);
+                console.log(`[LessonPlayer] Lesson started. Energy consumed: ${data.energyConsumed}, remaining: ${data.remainingEnergy}`);
                 setLesson(data);
-            } catch (error) {
-                console.error("Failed to load lesson:", error);
+            } catch (error: any) {
+                console.error("[LessonPlayer] Failed to start lesson:", error?.response?.data || error);
+                // If energy insufficient, could show specific error
+                if (error?.response?.status === 400) {
+                    alert(error?.response?.data?.message || 'Not enough energy to start this lesson');
+                }
             } finally {
                 setLoading(false);
             }
         };
-        fetchLesson();
+        startAndFetchLesson();
     }, [lessonId]);
 
     if (loading) return <div className="min-h-screen bg-black text-white flex items-center justify-center">Loading Lesson...</div>;
