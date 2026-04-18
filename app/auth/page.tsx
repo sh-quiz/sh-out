@@ -210,7 +210,7 @@ export default function AuthPage() {
 
                 {/* Social Logins */}
                 <div className="w-full flex gap-4 mb-10">
-                    <SocialButton provider="google" />
+                    <SocialButton provider="google" onClick={() => authService.initiateGoogleLogin()} />
                 </div>
 
 
